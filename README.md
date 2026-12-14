@@ -85,7 +85,7 @@ with torch.no_grad():
 
 <p align="center"><img src="examples/gifs/Unfolding.gif" width="800" alt="From the optimisation problem to the unfolded network"></p>
 
-The five released σ = 50 networks on BSDS500 test images (σ = 50, 320×320 crops;
+The five released σ = 50 networks on BSDS500 test images (320×320 crops;
 second row: 4× detail; PSNR / SSIM under each image):
 
 <p align="center">
