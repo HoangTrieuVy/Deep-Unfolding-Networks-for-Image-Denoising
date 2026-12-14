@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unfolded-denoising"
+version = "1.0.0"
+description = "Deep unfolded proximal networks for image denoising (EUSIPCO 2022)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0" }
+dependencies = ["torch>=2.1", "numpy", "scipy", "Pillow"]
+
+[project.optional-dependencies]
+metrics = ["scikit-image>=0.19"]
+dev = ["pytest", "scikit-image>=0.19"]
+viz = ["manim>=0.18", "scikit-image>=0.19"]
+
+[tool.setuptools]
+packages = ["unfolded_denoising"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
