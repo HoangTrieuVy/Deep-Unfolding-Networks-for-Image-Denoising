@@ -1,87 +1,74 @@
+"""Denoise an image with a pretrained network (original command line, kept for
+compatibility; ``scripts/denoise.py`` has more options).
+
+    cd examples
+    python unrolled_NN_denoiser.py --model unfolded_ScCP --i 10081.jpg --n 10081_noisy.jpg
+
+``--i`` (clean image) is optional and only used to report PSNR. All released
+networks are trained for noise level sigma = 50.
+"""
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
 import torch
 from PIL import Image
-import torchvision as tv
-import os
-from prettytable import PrettyTable
-import sys
-sys.path.insert(0, '../src')
-from utils import *
-from argument import *
-from model import *
-import nntools as nt
-from utils import DenoisingStatsManager
 
-import matplotlib.pyplot as plt
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from unfolded_denoising.checkpoints import load_weights  # noqa: E402
+from unfolded_denoising.metrics import psnr  # noqa: E402
+
+WEIGHTS = {
+    "DnCNN": "DnCNN_K9_F13_sigma50.pt",
+    "unfolded_ISTA": "unfolded_ISTA_K13_F21_sigma50.pt",
+    "unfolded_FISTA": "unfolded_FISTA_K13_F21_sigma50.pt",
+    "unfolded_CP": "unfolded_CP_K13_F21_sigma50.pt",
+    "unfolded_ScCP": "unfolded_ScCP_K13_F21_sigma50.pt",
+}
 
 
-def run(args):
-    if args.i is not None:
-        clean =  np.array(Image.open(args.i).convert('RGB'))/255.
-    noisy = np.array(Image.open(args.n).convert('RGB'))
-    noisy_np= np.transpose(noisy,(2,0,1))
-    noisy_torch = torch.from_numpy(noisy_np).float()/255.
+def load(path):
+    arr = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32) / 255
+    return torch.from_numpy(arr).permute(2, 0, 1)
 
-    device= 'cuda' if  torch.cuda.is_available() else 'cpu'
-    #device = 'cpu'
-    if args.model == 'DnCNN':
-        net = DnCNN(K=9, F=13).to(device)
-    elif args.model == 'unfolded_ISTA':
-        net = unfolded_ISTA(K=13, F=21).to(device)
-    elif args.model == 'unfolded_FISTA':
-        net = unfolded_FISTA(K=13, F=21).to(device)
-    elif args.model == 'unfolded_ScCP':
-        net = unfolded_ScCP(K=13, F=21).to(device)
-    elif args.model == 'unfolded_CP':
-        net = unfolded_CP(K=13, F=21).to(device)
-    else:
-        print('Error chosen model name')
 
-    sigma = 50
-    batch_size = 10
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--model", default="unfolded_ScCP", choices=sorted(WEIGHTS))
+    p.add_argument("--i", help="original (clean) image path, optional")
+    p.add_argument("--n", required=True, help="noisy image path")
+    p.add_argument("--saveresults", action="store_true", help="save the denoised image")
+    p.add_argument("--no-show", action="store_true", help="do not open a matplotlib window")
+    args = p.parse_args()
 
-    countparam = count_parameters(net,print_table=False,namenet=args.model)
-    output_dir = '../checkpoints/'+args.model+'/'+args.model+"_F"\
-                 +str(net.F)+"_K"+str(net.K)+"_batchsize"+str(batch_size)\
-                 +'_sigma_'+str(sigma)+'_param_'+str(countparam)
-    checkpoint_path = os.path.join(output_dir, "checkpoint.pth.tar")
-    checkpoint = torch.load(checkpoint_path,map_location=device)
-    net.load_state_dict(checkpoint['Net'])
-    denoised= net(noisy_torch[None].to(device))[0]
-    denoised = denoised.to('cpu').detach().numpy()
-    denoised = np.moveaxis(denoised, [0, 1, 2], [2, 0, 1])
-    sf=plt.figure(figsize=(10,5))
-    if args.i is None:
-        
-        ax1=plt.subplot(121)
-        plt.imshow(noisy)
-        plt.title('Noisy')
-        plt.axis('off')     
-        ax2=plt.subplot(122)
-        plt.imshow(denoised)
-        plt.axis('off')
-        plt.title(args.model+' denoiser')
-        
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = load_weights(ROOT / "pretrained" / WEIGHTS[args.model], map_location=device)
+    noisy = load(args.n)
+    with torch.no_grad():
+        denoised = model(noisy[None].to(device))[0].cpu().clamp(0, 1)
+
+    panels = [("Noisy", noisy), (f"{args.model} denoised", denoised)]
+    if args.i:
+        clean = load(args.i)
+        panels = [("Clean", clean), (f"Noisy, PSNR {psnr(noisy, clean).item():.2f} dB", noisy),
+                  (f"{args.model}, PSNR {psnr(denoised, clean).item():.2f} dB", denoised)]
+        for title, _ in panels[1:]:
+            print(title)
+    if args.saveresults:
+        out = Path(f"results_{args.model}_{Path(args.n).stem}.png")
+        Image.fromarray((denoised.permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)).save(out)
+        print(f"saved {out}")
+    if not args.no_show:
+        import matplotlib.pyplot as plt
+        fig, axes = plt.subplots(1, len(panels), figsize=(5 * len(panels), 5))
+        for ax, (title, img) in zip(axes, panels):
+            ax.imshow(img.permute(1, 2, 0).numpy())
+            ax.set_title(title)
+            ax.axis("off")
         plt.show()
-    else:
-        plt.subplot(131)
-        plt.imshow(clean)
-        plt.axis('off')
-        plt.title('Clean')
-        ax1=plt.subplot(132)
-        plt.imshow(noisy)
-        plt.title('Noisy')
-        plt.axis('off')
-        ax1.text(0.5,-0.1, 'PSNR: '+  str(format(PSNR_np(noisy/255.,clean), '.2f')), size=12, ha="center", 
-            transform=ax1.transAxes)
-        ax2=plt.subplot(133)
-        plt.imshow(denoised)
-        plt.axis('off')
-        ax2.text(0.5,-0.1, 'PSNR: '+  str(format(PSNR_np(denoised,clean), '.2f')), size=12, ha="center", 
-            transform=ax2.transAxes)
-        plt.title(args.model+' Denoised')
-        plt.show()
-    if args.saveresults is True:
-        sf.savefig('results_'+args.model+'_'+args.n,bbox_inches='tight',pad_inches = 0)
-if __name__ == '__main__':
-    args = parse_for_test()
-    run(args)
+
+
+if __name__ == "__main__":
+    main()

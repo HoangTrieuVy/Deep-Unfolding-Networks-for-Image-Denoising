@@ -176,13 +176,25 @@ scripts/              make_noisy_dataset, train, evaluate, denoise, convert_lega
 pretrained/           released weights (weights-only)
 checkpoints/          original experiment checkpoints (see checkpoints/README.md)
 tests/                pytest suite, incl. equivalence with the original code
-examples/             example script, Manim scenes, rendered gallery, GIFs and videos
+examples/             unrolled_NN_denoiser.py (original CLI), example images, Manim scenes,
+                      rendered gallery, GIFs and videos
+print_results/        figures of the paper and the MATLAB scripts that plot training curves
 AUDIT.md              code and paper audit
 ```
 
 `pytest` runs the tests. They check, among other things, that the refactored
 models give the same outputs as the original implementation on every released
 checkpoint. The original scripts are in the git history (commit `a5cb9c9`).
+
+Original command line, still supported:
+
+```bash
+cd examples && python unrolled_NN_denoiser.py --model unfolded_ScCP --i 10081.jpg --n 10081_noisy.jpg
+```
+
+## Licence
+
+GPL-3.0, see [LICENSE.md](LICENSE.md).
 
 ## Citation
 

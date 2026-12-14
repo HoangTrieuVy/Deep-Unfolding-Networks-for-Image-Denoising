@@ -1,7 +1,7 @@
 # Audit of the code and of its match with the paper
 
-Scope: the repository at commit `a5cb9c9` (`src/`, `checkpoints/`, `README.md`,
-`requirements.txt`) and the paper *The faster proximal algorithm, the better
+Scope: the repository at commit `a5cb9c9` (`src/`, `examples/`, `print_results/`,
+`checkpoints/`, `README.md`, `requirements.txt`) and the paper *The faster proximal algorithm, the better
 unfolded deep learning architecture? The study case of image denoising*
 (Le, Pustelnik, Foare, EUSIPCO 2022, hal-03621538v1).
 
@@ -63,7 +63,7 @@ reproducibility risk; **Low** = hygiene. "Fixed" refers to this branch.
 
 | id | where | finding | status |
 |---|---|---|---|
-| B1 | README | The documented inference entry point `examples/unrolled_NN_denoiser.py`, the example images, `print_results/*.jpg` and `plot_results_unrolling_model.m` are not in the repository: there was no way to run the pretrained models, and the README images were broken. | Fixed: `scripts/denoise.py`, `scripts/evaluate.py`. |
+| B1 | `examples/unrolled_NN_denoiser.py` | The inference script imports `../src` relative to the current folder (works only when run from `examples/`), reads the full pickled checkpoints (fails on PyTorch ≥ 2.6, see B9), and `--saveresults` is `type=bool`, so any value, even `False`, turns it on. *(An earlier version of this audit said this script, the example images and `print_results/` were missing; that was wrong: my first file listing was truncated.)* | Fixed: same command line, now loads `pretrained/` weights and works from any folder. |
 | B2 | `create_training_testing_data.py:3,5,35` | Imports modules that do not exist (`data`, `model_10_jan`); `sig` is never defined (commented out); `os` and `Image` only arrive through `from model_10_jan import *`. The dataset could not be generated. | Fixed: `scripts/make_noisy_dataset.py`. |
 | B3 | `main.py:2,5`, `model.py:8`, `requirements.txt` | Hard imports of `GPUtil`, `numba` (unused) and `pandas` (unused), none in `requirements.txt`; `scikit-image` and `prettytable` are used but missing. | Fixed. |
 | B4 | `main.py:409–422` | `compare_diff_F` reads `args.D`, which `argument.py` does not define (old `--C/--D` naming, still visible in `checkpoints/compare_diff_K/*C24_D33*`). | Removed. |
@@ -188,7 +188,7 @@ channel variance is well above 13. The baseline the paper compares against is th
 | L2 | `requirements.txt` pins `tensorflow-estimator` and `gast` (unused), installs `argparse` from PyPI (shadows the standard library), and pins `Pillow==9.2.0`, a release with published security advisories. | Fixed. |
 | L3 | About 40 % of `main.py` is commented-out code; `PSNR`, `SSIM` and `count_parameters` are defined three times with different formulas (`main.py:23` omits the square on the peak and uses the sum instead of the mean). | Rewritten. |
 | L4 | `structural_similarity(..., multichannel=True)`: the argument is gone from recent scikit-image (with 0.26 the call fails on RGB images). | Fixed (`channel_axis`). |
-| L5 | No licence file, so the code cannot be reused legally; `nntools.py` is third-party code (UCSD ECE285, 2019) without a licence notice. | Open: choose a licence. `nntools.py` is no longer used. |
+| L5 | The code is under GPL-3.0 (`LICENSE.md`). `nntools.py` was third-party code (UCSD ECE285, 2019) shipped without a licence notice. | `nntools.py` is no longer used. |
 | L6 | `checkpoints/README.md` was a placeholder; 17 MB of `compare_diff_K` experiment checkpoints use the old C/D naming and include aborted runs. | Documented in `checkpoints/README.md`. |
 
 ## 4. What changed on this branch
@@ -212,4 +212,3 @@ channel variance is well above 13. The baseline the paper compares against is th
    of χ is used (H5, H6).
 3. Decide whether DnCNN should be retrained with standard batch-norm (H7).
 4. Publish the exact train/test lists and the noise seed (M3, M5).
-5. Add a licence (L5).
