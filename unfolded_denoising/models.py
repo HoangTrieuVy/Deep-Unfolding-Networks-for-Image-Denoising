@@ -148,11 +148,22 @@ class UnfoldedFISTA(_Unfolded):
             y = (1 + a) * u - a * u_prev
         return y - self.D1[k](self.D2[k](y))
 
-    def forward(self, z: Tensor) -> Tensor:
+    def _dual_iterates(self, z: Tensor):
         u = u_prev = self.D1[0](z)
         for k in range(self.K):
             u, u_prev = F.hardtanh(self.step(k, u, u_prev) + self.D1[k](z)), u
+            yield k, u
+
+    def forward(self, z: Tensor) -> Tensor:
+        for _, u in self._dual_iterates(z):
+            pass
         return z - self.D2[-1](u)
+
+    def iterates(self, z: Tensor) -> list[Tensor]:
+        """Image estimate after each layer, ``z - D2[k] u_{k+1}`` (the primal
+        point associated with the current dual iterate). The last one is the
+        network output. For inspection; ``forward`` does not compute them."""
+        return [z - self.D2[k](u) for k, u in self._dual_iterates(z)]
 
 
 class UnfoldedISTA(UnfoldedFISTA):
@@ -211,15 +222,21 @@ class UnfoldedCP(_Unfolded):
         return torch.ones_like(steps)
 
     def forward(self, z: Tensor) -> Tensor:
+        return self.iterates(z)[-1]
+
+    def iterates(self, z: Tensor) -> list[Tensor]:
+        """Primal iterates x_1, ..., x_K; the last one is the network output."""
         steps = self.step_sizes()
         coeffs = self.extrapolation_coeffs(steps)
         x = x_prev = z
         u = self.D1[0](z)
+        out = []
         for k in range(self.K):
             u = F.hardtanh(u + self.D1[k](self.extrapolate(k, x, x_prev, coeffs)))
             s = steps[k]
             x, x_prev = (s / (s + 1)) * z + (1 / (1 + s)) * x - (s / (s + 1)) * self.D2[k](u), x
-        return x
+            out.append(x)
+        return out
 
 
 class UnfoldedScCP(UnfoldedCP):

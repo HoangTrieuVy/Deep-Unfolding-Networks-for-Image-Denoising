@@ -126,3 +126,14 @@ def test_legacy_checkpoints_match_original_code(path):
             old(z)
             old.alpha[-1] = 1 / torch.sqrt(1 + 2 * old.sigma[-1])
         torch.testing.assert_close(new(z), old(z), rtol=1e-4, atol=1e-5)
+
+
+@pytest.mark.parametrize("name", ["unfolded_ISTA", "unfolded_FISTA", "unfolded_CP", "unfolded_ScCP"])
+def test_last_iterate_is_output(name):
+    torch.manual_seed(0)
+    model = build_model(name, K=4, F=5)
+    z = torch.rand(1, 3, 12, 12)
+    with torch.no_grad():
+        its = model.iterates(z)
+        assert len(its) == 4
+        torch.testing.assert_close(its[-1], model(z))

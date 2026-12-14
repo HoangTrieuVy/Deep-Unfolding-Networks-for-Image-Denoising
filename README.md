@@ -81,6 +81,47 @@ with torch.no_grad():
     x_hat = model(z)          # z: (N, 3, H, W) tensor, values on the 0..1 scale
 ```
 
+## Examples and animations
+
+<p align="center"><img src="examples/gifs/Unfolding.gif" width="800" alt="From the optimisation problem to the unfolded network"></p>
+
+The five released σ = 50 networks on BSDS500 test images (σ = 50, 320×320 crops;
+second row: 4× detail; PSNR / SSIM under each image):
+
+<p align="center">
+<img src="examples/gallery/10081.jpg" width="800" alt="jet"><br>
+<img src="examples/gallery/108036.jpg" width="800" alt="tiger"><br>
+<img src="examples/gallery/130066.jpg" width="800" alt="zebra">
+</p>
+
+More: [windmills](examples/gallery/118031.jpg), [faces](examples/gallery/14085.jpg), [bird](examples/gallery/163004.jpg).
+
+**Inside the network.** The image estimate after each layer: Deep-ScCP
+improves the image layer after layer like the algorithm it unrolls, while the
+estimates of the (F)ISTA networks only become images at the last layer.
+
+<p align="center"><img src="examples/gifs/LayerByLayer.gif" width="800" alt="PSNR after each layer"></p>
+
+| | |
+|---|---|
+| <img src="examples/gifs/Benchmark.gif" alt="mean PSNR of the five networks"> | <img src="examples/gifs/StepSizes.gif" alt="learned step sizes"> |
+| <img src="examples/gifs/HardTanh.gif" alt="HardTanh is the prox of the conjugate of the l1 norm"> | Full-resolution videos (1080p): [Unfolding](examples/videos/Unfolding.mp4), [HardTanh](examples/videos/HardTanh.mp4), [LayerByLayer](examples/videos/LayerByLayer.mp4), [Benchmark](examples/videos/Benchmark.mp4), [StepSizes](examples/videos/StepSizes.mp4), [Gallery](examples/videos/Gallery.mp4) |
+
+The animations are made with [Manim](https://www.manim.community/) (black
+background, Computer Modern / CMU Serif type). To regenerate them you need
+`pip install manim`, a LaTeX installation and the CMU Serif font, then:
+
+```bash
+python examples/make_examples.py --images data/BSDS500/data/images/test
+```
+
+```bash
+examples/render_all.sh
+```
+
+`make_examples.py` also takes `--examples` (image names) to run the networks
+on other test images; one still per image is written to `examples/gallery/`.
+
 ## Train
 
 1. Download [BSDS500](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz) and extract it so that `data/BSDS500/data/images/{train,test}` exist.
@@ -135,6 +176,7 @@ scripts/              make_noisy_dataset, train, evaluate, denoise, convert_lega
 pretrained/           released weights (weights-only)
 checkpoints/          original experiment checkpoints (see checkpoints/README.md)
 tests/                pytest suite, incl. equivalence with the original code
+examples/             example script, Manim scenes, rendered gallery, GIFs and videos
 AUDIT.md              code and paper audit
 ```
 

@@ -13,6 +13,7 @@ dependencies = ["torch>=2.1", "numpy", "scipy", "Pillow"]
 [project.optional-dependencies]
 metrics = ["scikit-image>=0.19"]
 dev = ["pytest", "scikit-image>=0.19"]
+viz = ["manim>=0.18", "scikit-image>=0.19"]
 
 [tool.setuptools]
 packages = ["unfolded_denoising"]

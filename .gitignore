@@ -14,3 +14,7 @@ data/
 runs/
 out/
 *.mat
+
+# example renders (regenerate with examples/make_examples.py and render_all.sh)
+examples/output/
+examples/media/
