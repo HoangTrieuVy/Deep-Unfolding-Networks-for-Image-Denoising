@@ -96,6 +96,36 @@ second row: 4× detail; PSNR / SSIM under each image):
 
 More: [windmills](examples/gallery/118031.jpg), [faces](examples/gallery/14085.jpg), [bird](examples/gallery/163004.jpg).
 
+**The state of the art, explained (≈ 3 min).** From local smoothing to
+variational models (Tikhonov, TV), the discrete Mumford–Shah / Ambrosio–Tortorelli
+model with contour detection ([P-DMS-AT](https://github.com/HoangTrieuVy/P-DMS-AT)),
+proximal algorithms and their rates, DnCNN, unfolding, and what came after
+2022. Full video: [StateOfTheArt.mp4](examples/videos/StateOfTheArt.mp4).
+
+<p align="center"><img src="examples/gifs/StateOfTheArt.gif" width="800" alt="Classical and learned denoisers on the same test images"></p>
+
+Classical baselines on the same 200 test images and the same noise as
+`scripts/evaluate.py` (σ = 50; hyperparameters tuned by grid search on 6
+training images; `python examples/classical_baselines.py --images
+<BSDS500>/data/images --pdms <P-DMS-AT checkout>`):
+
+| method | learned | mean PSNR (dB) |
+|---|---|---|
+| noisy input | | 14.15 |
+| Gaussian filter (s = 1.5) | no | 23.47 |
+| D-MS / AT, SL-PAM (β = 4, λ = 0.01) | no | 24.48 |
+| TV (λ = 0.25) | no | 25.11 |
+| Deep-FISTA | yes | 23.99 |
+| Deep-ISTA | yes | 24.40 |
+| Deep-CP | yes | 25.43 |
+| DnCNN | yes | 25.92 |
+| Deep-ScCP | yes | **26.23** |
+
+A tuned TV beats Deep-ISTA and Deep-FISTA here (the released Deep-FISTA
+weights were trained for 100 epochs instead of 500). D-MS is tuned for PSNR
+but its value is the edge map it returns. The `pdms` module comes from the
+P-DMS-AT repository (branch `claude/wonderful-turing-snopae`, MIT licence).
+
 **Inside the network.** The image estimate after each layer: Deep-ScCP
 improves the image layer after layer like the algorithm it unrolls, while the
 estimates of the (F)ISTA networks only become images at the last layer.
@@ -105,7 +135,7 @@ estimates of the (F)ISTA networks only become images at the last layer.
 | | |
 |---|---|
 | <img src="examples/gifs/Benchmark.gif" alt="mean PSNR of the five networks"> | <img src="examples/gifs/StepSizes.gif" alt="learned step sizes"> |
-| <img src="examples/gifs/HardTanh.gif" alt="HardTanh is the prox of the conjugate of the l1 norm"> | Full-resolution videos (1080p): [Unfolding](examples/videos/Unfolding.mp4), [HardTanh](examples/videos/HardTanh.mp4), [LayerByLayer](examples/videos/LayerByLayer.mp4), [Benchmark](examples/videos/Benchmark.mp4), [StepSizes](examples/videos/StepSizes.mp4), [Gallery](examples/videos/Gallery.mp4) |
+| <img src="examples/gifs/HardTanh.gif" alt="HardTanh is the prox of the conjugate of the l1 norm"> | Full-resolution videos (1080p): [Unfolding](examples/videos/Unfolding.mp4), [HardTanh](examples/videos/HardTanh.mp4), [LayerByLayer](examples/videos/LayerByLayer.mp4), [Benchmark](examples/videos/Benchmark.mp4), [StepSizes](examples/videos/StepSizes.mp4), [Gallery](examples/videos/Gallery.mp4), [StateOfTheArt](examples/videos/StateOfTheArt.mp4) |
 
 The animations are made with [Manim](https://www.manim.community/) (black
 background, Computer Modern / CMU Serif type). To regenerate them you need
@@ -113,6 +143,10 @@ background, Computer Modern / CMU Serif type). To regenerate them you need
 
 ```bash
 python examples/make_examples.py --images data/BSDS500/data/images/test
+```
+
+```bash
+python examples/classical_baselines.py --images data/BSDS500/data/images --pdms path/to/P-DMS-AT
 ```
 
 ```bash
@@ -176,7 +210,8 @@ scripts/              make_noisy_dataset, train, evaluate, denoise, convert_lega
 pretrained/           released weights (weights-only)
 checkpoints/          original experiment checkpoints (see checkpoints/README.md)
 tests/                pytest suite, incl. equivalence with the original code
-examples/             unrolled_NN_denoiser.py (original CLI), example images, Manim scenes,
+examples/             unrolled_NN_denoiser.py (original CLI), example images, classical baselines
+                      (Gaussian, TV, D-MS), Manim scenes,
                       rendered gallery, GIFs and videos
 print_results/        figures of the paper and the MATLAB scripts that plot training curves
 AUDIT.md              code and paper audit
