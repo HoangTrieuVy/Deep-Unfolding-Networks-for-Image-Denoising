@@ -1,12 +1,8 @@
-Pillow == 9.2.0
+# CPU or CUDA build of PyTorch: see https://pytorch.org/get-started/locally/
+torch>=2.1
 numpy
-matplotlib
 scipy
-prettytable
-argparse== 1.4.0
-tensorflow-estimator==2.3.0
-gast==0.3.3
---extra-index-url https://download.pytorch.org/whl/cu116
-torch
-torchvision
-torchaudio
+Pillow
+# optional: SSIM in scripts/denoise.py, and the tests
+scikit-image>=0.19
+pytest

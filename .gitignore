@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+*~
+\#*\#
+.\#*
+
+# data and experiment outputs
+data/
+runs/
+out/
+*.mat

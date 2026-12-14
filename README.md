@@ -1,104 +1,154 @@
-# Deep unfolding neural networks for image denoising
+# Deep unfolding networks for image denoising
 
-> **Hoang Trieu Vy Le, [Nelly Pustelnik](https://perso.ens-lyon.fr/nelly.pustelnik/), [Marion Foare](https://perso.ens-lyon.fr/marion.foare/),**
-*The faster proximal algorithm, the better unfolded deep learning architecture ? The study case of image denoising,*
-EUSIPCO  Belgrade, Serbie, 29 Aug - 2 Sept. 2022, [Download](https://hal.archives-ouvertes.fr/hal-03621538/document)
+Code and pretrained weights for
 
-## <div align="center">Quick start Examples </div>
+> **Hoang Trieu Vy Le, [Nelly Pustelnik](https://perso.ens-lyon.fr/nelly.pustelnik/), [Marion Foare](https://perso.ens-lyon.fr/marion.foare/)**,
+> *The faster proximal algorithm, the better unfolded deep learning architecture? The study case of image denoising*,
+> EUSIPCO 2022, Belgrade. [hal-03621538](https://hal.science/hal-03621538)
 
-<details open>
-<summary>Install</summary>
+Denoising `z = x + n` is written as `min_x ½‖x − z‖² + ‖Dx‖₁`, and four
+proximal algorithms that solve it are unrolled into networks whose operators
+`D` are learned per layer (3×3 convolutions with |F| channels). The proximity
+operator of the dual of the ℓ1-norm is a clip, i.e. a `hardtanh` activation.
+The paper asks whether accelerated algorithms make better networks.
 
-Clone the repository and install [requirements.txt](https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/blob/main/requirements.txt) in a
-[**Python>=3.7.0**](https://www.python.org/) environment, including
-[**PyTorch>=1.7**](https://pytorch.org/get-started/locally/).
+| paper | class | algorithm unrolled |
+|---|---|---|
+| Deep-ISTA-GD | `UnfoldedISTA` | forward-backward on the dual |
+| Deep-FISTA-GD | `UnfoldedFISTA` | FISTA on the dual (learned inertia) |
+| Deep-CP-GD | `UnfoldedCP` | Chambolle–Pock (learned step per layer) |
+| Deep-ScCP-GD | `UnfoldedScCP` | Chambolle–Pock with strong convexity (γ = 1) |
+| DnCNN (baseline) | `DnCNN` | black-box CNN |
 
+## Pretrained weights
 
+`pretrained/` holds the weights released with the paper, converted to plain
+weights-only files (they load with `torch.load(..., weights_only=True)`).
+PSNR measured with `scripts/evaluate.py` on the 200 BSDS500 test images,
+320×320 centre crops, Gaussian noise σ = 50 (0..255 scale, seed 0), peak 1:
 
-```bash
-git clone https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising  # clone
-cd your_repo
-pip install -r requirements.txt  # install
-```
+| weights | K | \|F\| | parameters | epochs | PSNR (dB) |
+|---|---|---|---|---|---|
+| noisy input | | | | | 14.15 |
+| `unfolded_ISTA_K13_F21_sigma50.pt` | 13 | 21 | 14 742 | 500 | 24.40 |
+| `unfolded_FISTA_K13_F21_sigma50.pt` | 13 | 21 | 14 754 | **100** | 23.99 |
+| `unfolded_CP_K13_F21_sigma50.pt` | 13 | 21 | 14 755 | 500 | 25.43 |
+| `unfolded_ScCP_K13_F21_sigma50.pt` | 13 | 21 | 14 743 | 500 | **26.23** |
+| `DnCNN_K9_F13_sigma50.pt` | 9 | 13 | 14 758 | 500 | 25.92 |
+| `DnCNN_K9_F13_sigma25.pt` (σ = 25) | 9 | 13 | 14 758 | 1000 | – |
 
-</details>
-<details open>
-<summary>Inference Denoiser</summary>
-Pretrained Pytorch code to perform image denoising considering either **DnCNN** or the unfolded schemes proposed in our EUSIPCO paper: **unfolded_ISTA**, **unfolded_FISTA**,  **unfolded_CP**(without SC), **unfolded_ScCP** (strong convexity)}.
+The released FISTA weights were trained for 100 epochs only, which is why
+they score below ISTA. The networks are not blind: use them at the noise level
+they were trained for. See [AUDIT.md](AUDIT.md) for the known differences
+between the released models and the equations of the paper.
 
+## Install
 
-<summary>Remarks</summary>
-
-* Pretrained models can be found in [Checkpoints](https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/tree/main/checkpoints).
-* The pretrained DnCNN contains F=9 and K=13
-* The pretrained unfolded_ISTA contains F=21 and K= 13
-* The pretrained unfolded_FISTA contains F=21 and K= 13
-* The pretrained unfolded_CP contains F=21 and K= 13
-* The pretrained unfolded_ScCP contains F=21 and K= 13
-* All the pretrained architectures listed above are comparable in terms of number of neurons.
-* In our experiments, the most efficient scheme is unfolded_ScCP so we advise the user to denoise with this unfolded scheme.
-
-  
-**Inference Settings**
- ```python
-optional arguments:
-  -h, --help     show this help message and exit
-  --model MODEL  DnCNN,unfolded_ISTA, unfolded_FISTA, unfolded_CP, unfolded_ScCP
-  --i I          original impage path
-  --n N          noisy impage path
- ```
-
+Python ≥ 3.9 and [PyTorch](https://pytorch.org/get-started/locally/) ≥ 2.1 (CPU is enough for inference).
 
 ```bash
-cd examples
-
-python unrolled_NN_denoiser.py --model [choice_of_model]  --n [your_noisy_image]
-
-python unrolled_NN_denoiser.py --model unfolded_ScCP --i 10081.jpg --n 10081_noisy.jpg
+git clone https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising
 ```
 
-<img align="center" width="1500" src="https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/blob/main/examples/results_unfolded_ScCP_10081_noisy.jpg" >
+```bash
+cd Deep-Unfolding-Networks-for-Image-Denoising
+```
 
+```bash
+pip install -r requirements.txt
+```
 
-</details>
+## Denoise an image
 
+```bash
+python scripts/denoise.py --weights pretrained/unfolded_ScCP_K13_F21_sigma50.pt --noisy noisy.png --out denoised.png
+```
 
-<details open>
-<summary>Training</summary>
+To try it on a clean picture, let the script add the noise (σ on the 0..255 scale) and report PSNR/SSIM:
 
-**Data settings**
+```bash
+python scripts/denoise.py --weights pretrained/unfolded_ScCP_K13_F21_sigma50.pt --clean photo.jpg --sigma 50 --out denoised.png
+```
 
-1. [Download](http://www.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz) BSDS500 
-2. Extract and place the downloaded "../BSDS500/data" in folder "BSDS500".
-3. Generate noisy dataset (auto noise level sigma=50, need to add folder to generate other noisy dataset): 
+From Python:
 
 ```python
-python create_training_testing_data.py
+import torch
+from unfolded_denoising.checkpoints import load_weights
+
+model = load_weights("pretrained/unfolded_ScCP_K13_F21_sigma50.pt")
+with torch.no_grad():
+    x_hat = model(z)          # z: (N, 3, H, W) tensor, values on the 0..1 scale
 ```
 
-**Training and testing** ( some specific parameters )
+## Train
 
+1. Download [BSDS500](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/BSR/BSR_bsds500.tgz) and extract it so that `data/BSDS500/data/images/{train,test}` exist.
+2. Generate the noisy copies once (seeded, stored as `.mat` so every model sees the same noise):
+
+   ```bash
+   python scripts/make_noisy_dataset.py --root data/BSDS500/data/images --sigma 50
+   ```
+
+3. Train (paper settings: Adam, lr 1e-4, 500 epochs, batch 10, 180×180 training crops, 320×320 test crops):
+
+   ```bash
+   python scripts/train.py --model unfolded_ScCP --K 13 --F 21 --sigma 50 --epochs 500 --batch-size 10
+   ```
+
+   Models: `DnCNN`, `unfolded_ISTA`, `unfolded_FISTA`, `unfolded_CP`, `unfolded_ScCP`.
+   Each run writes `runs/<name>/history.json` (train loss, test loss, mean
+   test PSNR per epoch), a resumable `last.pt` and the best weights `best.pt`.
+   Running the same command again resumes training.
+
+   `unfolded_CP` takes `--cp-extrapolation paper` to use the Chambolle–Pock
+   extrapolation `2x_k − x_{k−1}` of the paper instead of `x_k − x_{k−1}`, the
+   one the released weights were trained with (see AUDIT.md, finding H2).
+
+4. Compare weight files on the test set:
+
+   ```bash
+   python scripts/evaluate.py --images data/BSDS500/data/images/test --sigma 50 pretrained/*sigma50.pt runs/*/best.pt
+   ```
+
+The grid of Fig. 2 is a loop over `--K` in {5, 13, 21, 29, 37} and `--F` in {13, 21, 29, 37, 45}.
+
+## Lipschitz certificate
+
+`unfolded_denoising.lipschitz` computes χ = ∏ₖ ‖W⁽ᵏ⁾‖ (Section II-D) by power
+iteration, using automatic differentiation for the adjoints:
 
 ```python
-python main.py --model unfolded_CP_v2 --F 21 --K 13 --lr 1e-4 --batch_size 10 --sigma 50 --num_epochs 500
+from unfolded_denoising.lipschitz import lipschitz_bound
+chi = lipschitz_bound(model, image_shape=(1, 3, 64, 64), definition="paper")
 ```
 
-**Plot results**
+`definition="paper"` treats the biases `D1 z` as constants, as in the paper;
+`definition="input"` also counts the path from the input to every layer, which
+makes χ a true bound on ‖f(z + e) − f(z)‖ / ‖e‖.
 
-Using matlab for visualizing results:
-- Choose model name and parameters corresponding to previous step and run
+## Repository layout
 
-```matlab
-plot_results_unrolling_model.m
 ```
-<img align="center" width="1800" src="https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/blob/main/print_results/compare.jpg" >
+unfolded_denoising/   models, data loading, metrics, training loop, Lipschitz bound, weight I/O
+scripts/              make_noisy_dataset, train, evaluate, denoise, convert_legacy_checkpoints
+pretrained/           released weights (weights-only)
+checkpoints/          original experiment checkpoints (see checkpoints/README.md)
+tests/                pytest suite, incl. equivalence with the original code
+AUDIT.md              code and paper audit
+```
 
-<img align="center" width="500" src="https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/blob/main/print_results/PSNR_test.jpg" >
+`pytest` runs the tests. They check, among other things, that the refactored
+models give the same outputs as the original implementation on every released
+checkpoint. The original scripts are in the git history (commit `a5cb9c9`).
 
-<img align="center" width="500" src="https://github.com/HoangTrieuVy/Deep-Unfolding-Networks-for-Image-Denoising/blob/main/print_results/loss_train.jpg" >
+## Citation
 
-
-
-</details>
-
-
+```bibtex
+@inproceedings{le2022faster,
+  title     = {The faster proximal algorithm, the better unfolded deep learning architecture? The study case of image denoising},
+  author    = {Le, Hoang Trieu Vy and Pustelnik, Nelly and Foare, Marion},
+  booktitle = {European Signal Processing Conference (EUSIPCO)},
+  year      = {2022}
+}
+```
