@@ -8,7 +8,7 @@ CMU Serif font, and the data written by ``examples/make_examples.py``.
     manim -qh examples/scenes.py Unfolding          # one scene, 1080p
     EXAMPLE=108036 manim -qh -s examples/scenes.py GalleryStill   # still image
 
-``examples/render_all.sh`` renders everything shown in the README.
+``examples/render_all.sh`` renders everything shown in the READMEs.
 """
 import json
 import os
