@@ -4,7 +4,7 @@ Run after ``examples/make_examples.py`` (it reads ``examples/output``):
 
     python examples/make_readme_figure.py
 
-Writes ``examples/figures/denoising_examples.jpg``.
+Writes ``docs/figures/denoising_examples.jpg``.
 """
 import argparse
 import json
@@ -30,7 +30,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--examples", nargs="+", default=["10081", "108036", "130066"])
     p.add_argument("--output", type=Path, default=HERE / "output")
-    p.add_argument("--out", type=Path, default=HERE / "figures" / "denoising_examples.jpg")
+    p.add_argument("--out", type=Path, default=HERE.parent / "docs" / "figures" / "denoising_examples.jpg")
     args = p.parse_args()
 
     data = json.loads((args.output / "data.json").read_text())["examples"]
