@@ -1,0 +1,6 @@
+# For the video, the GIFs and the figures (visualizations/make_presentation.sh).
+# Also needs, outside pip: a LaTeX installation, ffmpeg and the CMU Serif font
+# (Debian/Ubuntu: apt install texlive texlive-latex-extra ffmpeg fonts-cmu).
+-r requirements.txt
+manim>=0.18
+scikit-image>=0.19

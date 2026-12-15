@@ -15,6 +15,7 @@ runs/
 out/
 *.mat
 
-# example renders (regenerate with examples/make_examples.py and render_all.sh)
+# example outputs and Manim renders (regenerate with examples/make_examples.py
+# and visualizations/make_presentation.sh)
 examples/output/
-examples/media/
+visualizations/media/

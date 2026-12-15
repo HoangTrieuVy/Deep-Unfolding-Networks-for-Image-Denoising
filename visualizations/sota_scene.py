@@ -4,7 +4,7 @@ A ~3 minute Manim explainer (black background, CMU Serif / LaTeX). Every image
 and number comes from ``examples/make_examples.py`` and
 ``examples/classical_baselines.py`` (run both first).
 
-    manim --resolution 1920,1080 --frame_rate 30 examples/sota_scene.py StateOfTheArt
+    manim --resolution 1920,1080 --frame_rate 30 visualizations/sota_scene.py StateOfTheArt
 """
 import json
 import sys
@@ -16,6 +16,7 @@ from scipy.ndimage import gaussian_filter1d
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "examples"))
 from classical_baselines import tv_denoise  # noqa: E402
 from scenes import COLORS, DATA_DIR, FONT, LABELS, load_data, tile  # noqa: E402
 

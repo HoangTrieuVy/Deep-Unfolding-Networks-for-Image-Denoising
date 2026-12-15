@@ -1,5 +1,5 @@
 """Run the pretrained networks on example images and collect the data the
-Manim scenes (``examples/scenes.py``) draw.
+Manim scenes (``visualizations/scenes.py``) draw.
 
     python examples/make_examples.py --images data/BSDS500/data/images/test
 

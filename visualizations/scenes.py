@@ -5,10 +5,10 @@ of 3Blue1Brown. Needs ``pip install manim``, a LaTeX installation and the
 CMU Serif font, and the data written by ``examples/make_examples.py``.
 
     python examples/make_examples.py --images data/BSDS500/data/images/test
-    manim -qh examples/scenes.py Unfolding          # one scene, 1080p
-    EXAMPLE=108036 manim -qh -s examples/scenes.py GalleryStill   # still image
+    manim -qh visualizations/scenes.py Unfolding          # one scene, 1080p
+    EXAMPLE=108036 manim -qh -s visualizations/scenes.py GalleryStill   # still image
 
-``examples/render_all.sh`` renders everything shown in the READMEs.
+``visualizations/make_presentation.sh`` renders the video, the GIFs and the gallery.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from manim import *  # noqa: F403  (Manim's documented usage)
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-DATA_DIR = HERE / "output"
+DATA_DIR = HERE.parent / "examples" / "output"
 FONT = "CMU Serif"
 Text.set_default(font=FONT)
 config.background_color = BLACK

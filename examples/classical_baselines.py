@@ -1,5 +1,5 @@
 """Classical (non-learned) denoisers on the same data as the networks, for the
-state-of-the-art explainer (``examples/sota_scene.py``).
+state-of-the-art explainer (``visualizations/sota_scene.py``).
 
     python examples/classical_baselines.py --images data/BSDS500/data/images \
         --pdms /path/to/P-DMS-AT
