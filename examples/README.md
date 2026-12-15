@@ -84,6 +84,12 @@ python examples/classical_baselines.py --images data/BSDS500/data/images --pdms 
 examples/render_all.sh
 ```
 
+The before/after figure of the main README:
+
+```bash
+python examples/make_readme_figure.py
+```
+
 `make_examples.py` also takes `--examples` (image names) to run the networks
 on other test images; one still per image is written to `examples/gallery/`.
 

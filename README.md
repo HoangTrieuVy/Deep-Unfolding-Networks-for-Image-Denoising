@@ -43,6 +43,15 @@ layer is one step of a known algorithm.
 ¹ The released Deep-FISTA weights were trained for 100 epochs instead of 500,
 which explains why they score below Deep-ISTA.
 
+## Examples
+
+Test images from BSDS500 with strong noise added (σ = 50), denoised by the
+best network. The number under each image is its PSNR (higher is better).
+
+<p align="center"><img src="examples/figures/denoising_examples.jpg" width="700" alt="Noisy, denoised by Deep-ScCP, and original images of a jet, a tiger and a zebra"></p>
+
+All five networks side by side: [examples/README.md](examples/README.md).
+
 ## Try it
 
 ```bash
